@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IC Lucas Boaro — CP2b / NIPE-UNICAMP</title>
+<style>
+  :root {
+    --bg:#f7f7f5;--surface:#fff;--border:#e2e2de;--text:#1a1a1a;--muted:#6b6b6b;
+    --accent:#2d6a4f;--accent-l:#e8f4f0;
+    --warn:#b5451b;--warn-l:#fdf0ec;
+    --info:#1d4e89;--info-l:#edf2fb;
+    --done-c:#2d6a4f;--done-bg:#e8f4f0;
+    --rev-c:#8a6900;--rev-bg:#fdf6e3;
+    --act-c:#1d4e89;--act-bg:#edf2fb;
+    --fut-c:#888;--fut-bg:#f5f5f3;
+    --ms-c:#b5451b;--ms-bg:#fdf0ec;
+    --r:8px;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:14px}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;padding:2rem 1rem 5rem}
+  a{color:var(--accent)}
+  code{font-family:monospace;font-size:0.9em;background:#f0f0ed;padding:0.05em 0.3em;border-radius:3px}
+
+  .page{max-width:1040px;margin:0 auto}
+
+  /* HEADER */
+  .hdr{border-bottom:2px solid var(--border);padding-bottom:1.25rem;margin-bottom:1.75rem}
+  .hdr h1{font-size:1.4rem;font-weight:700;letter-spacing:-0.02em}
+  .hdr-meta{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:.6rem;font-size:.8rem;color:var(--muted)}
+  .hdr-meta span{display:flex;align-items:center;gap:.3rem}
+
+  /* TOP STATS */
+  .stats{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem}
+  .stat{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.75rem .9rem;text-align:center}
+  .stat-n{font-size:1.55rem;font-weight:700;line-height:1}
+  .stat-l{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+
+  /* PROGRESS */
+  .prog-wrap{margin-bottom:1.75rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.35rem}
+  .prog-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--accent);border-radius:99px}
+
+  /* TIMELINE */
+  .tl-section{margin-bottom:1.75rem}
+  .tl-section h2{font-size:1rem;font-weight:600;margin-bottom:.85rem}
+  .tl{display:flex;gap:0;overflow-x:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+  .tl-item{flex:1;min-width:130px;padding:.8rem .9rem;border-right:1px solid var(--border);font-size:.78rem}
+  .tl-item:last-child{border-right:none}
+  .tl-dt{font-weight:600;font-size:.72rem;color:var(--muted)}
+  .tl-name{font-weight:600;margin:.15rem 0 .3rem}
+  .tl-item.done{background:var(--done-bg)}
+  .tl-item.now{background:var(--act-bg);border-top:2px solid var(--info)}
+  .tl-item.warn{background:var(--warn-l)}
+  .pill{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.04em;padding:.08rem .42rem;border-radius:99px}
+  .p-done{background:var(--done-bg);color:var(--done-c)}
+  .p-now{background:var(--act-bg);color:var(--act-c)}
+  .p-soon{background:var(--fut-bg);color:var(--fut-c)}
+  .p-warn{background:var(--warn-l);color:var(--warn)}
+
+  /* PHASES */
+  .phase{margin-bottom:2rem}
+  .ph-hdr{display:flex;align-items:center;gap:.65rem;padding:.7rem .95rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;cursor:pointer;user-select:none}
+  .ph-hdr:hover{background:#fafaf8}
+  .ph-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+  .ph-title{font-weight:600;font-size:.92rem;flex:1}
+  .ph-period{font-size:.75rem;color:var(--muted)}
+  .ph-arr{font-size:.7rem;color:var(--muted);transition:transform .2s}
+  .ph-arr.open{transform:rotate(90deg)}
+  .ph-body{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden}
+  .ph-body.hidden{display:none}
+
+  /* LEARN BOX */
+  .lbox{background:var(--info-l);border-left:3px solid var(--info);padding:.7rem 1rem;font-size:.8rem;color:var(--info)}
+  .lbox strong{display:block;margin-bottom:.25rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  thead th{background:#f0f0ed;padding:.5rem .8rem;text-align:left;font-weight:600;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:#fafaf8}
+  td{padding:.6rem .8rem;vertical-align:top}
+  td.tc{font-family:monospace;font-weight:700;color:var(--muted);white-space:nowrap;font-size:.75rem;width:80px}
+  td.tn{font-weight:500;min-width:220px}
+  td.tl-td{color:var(--muted);font-size:.77rem;min-width:220px}
+  td.ts{white-space:nowrap;width:120px}
+  td.td-note{width:240px}
+
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.7rem;font-weight:600;padding:.12rem .45rem;border-radius:99px;cursor:pointer;transition:opacity .15s}
+  .badge:hover{opacity:.75}
+  .b-done{background:var(--done-bg);color:var(--done-c)}
+  .b-rev{background:var(--rev-bg);color:var(--rev-c)}
+  .b-act{background:var(--act-bg);color:var(--act-c)}
+  .b-pend{background:var(--fut-bg);color:var(--fut-c)}
+  .b-ms{background:var(--warn-l);color:var(--warn)}
+
+  /* DUVIDA */
+  .duvida-wrap{position:relative}
+  .duvida-btn{background:none;border:1px dashed var(--border);border-radius:4px;color:var(--muted);font-size:.72rem;cursor:pointer;padding:.15rem .5rem;transition:all .15s;white-space:nowrap}
+  .duvida-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .duvida-btn.has-q{border-color:var(--warn);color:var(--warn);border-style:solid}
+  .duvida-popup{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:100;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.75rem;box-shadow:0 4px 16px rgba(0,0,0,.1);width:280px}
+  .duvida-popup.show{display:block}
+  .duvida-popup label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:.35rem}
+  .duvida-popup textarea{width:100%;height:72px;border:1px solid var(--border);border-radius:4px;font-size:.78rem;font-family:var(--font);padding:.4rem .5rem;resize:vertical;color:var(--text)}
+  .duvida-popup textarea:focus{outline:none;border-color:var(--accent)}
+  .popup-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.4rem}
+  .popup-actions button{font-size:.72rem;padding:.2rem .6rem;border-radius:4px;cursor:pointer;border:1px solid var(--border);background:var(--surface)}
+  .popup-actions .btn-save{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .popup-actions .btn-del{color:var(--warn);border-color:var(--warn-l)}
+  .resp-box{margin-top:.5rem;padding:.4rem .5rem;background:var(--info-l);border-radius:4px;font-size:.75rem;color:var(--info);display:none}
+  .resp-box.show{display:block}
+  .resp-box strong{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.15rem}
+
+  /* DUVIDAS PANEL */
+  .duvidas-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.25rem;margin-bottom:2rem}
+  .duvidas-panel h2{font-size:1rem;font-weight:600;margin-bottom:.85rem}
+  .duvidas-empty{font-size:.82rem;color:var(--muted);font-style:italic}
+  #duvidas-list{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+  #duvidas-list li{font-size:.8rem;padding:.5rem .75rem;background:var(--warn-l);border-left:3px solid var(--warn);border-radius:0 4px 4px 0}
+  #duvidas-list li strong{display:block;font-size:.72rem;color:var(--warn);margin-bottom:.15rem}
+
+  /* NOTE */
+  .note{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.85rem 1.1rem;font-size:.8rem;margin-bottom:2rem;color:var(--muted)}
+  .note strong{color:var(--text)}
+
+  /* PHASE COLORS */
+  .c1 .ph-num{background:#dbeafe;color:#1d4e89}
+  .c2 .ph-num{background:#e8f4f0;color:#2d6a4f}
+  .c3 .ph-num{background:#fdf0ec;color:#b5451b}
+  .c4 .ph-num{background:#fdf6e3;color:#8a6900}
+  .c5 .ph-num{background:#f5f0ff;color:#5b3fa0}
+  .c6 .ph-num{background:#dbeafe;color:#1d4e89}
+
+  /* STATUS DROPDOWN */
+  .status-sel{font-size:.7rem;font-weight:600;padding:.1rem .4rem;border-radius:99px;border:none;cursor:pointer;-webkit-appearance:none;appearance:none;outline:none}
+  .status-sel.done{background:var(--done-bg);color:var(--done-c)}
+  .status-sel.rev{background:var(--rev-bg);color:var(--rev-c)}
+  .status-sel.act{background:var(--act-bg);color:var(--act-c)}
+  .status-sel.pend{background:var(--fut-bg);color:var(--fut-c)}
+  .status-sel.ms{background:var(--warn-l);color:var(--warn)}
+
+  footer{text-align:center;font-size:.75rem;color:var(--muted);margin-top:3rem}
+  h2.section-title{font-size:1rem;font-weight:600;margin-bottom:.85rem}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<header class="hdr">
+  <h1>Iniciação Científica — Cronograma &amp; Acompanhamento</h1>
+  <div class="hdr-meta">
+    <span>👤 <strong>Lucas Mantovani Boaro</strong> — 3º ano, Eng. Computação / UNICAMP</span>
+    <span>🔬 Projeto CP2b — NIPE/UNICAMP</span>
+    <span>💰 FAPESP 2025/08745-2</span>
+    <span>👨‍🏫 Sup: Lucas Nakamura Cerejo &amp; Rubens Lamparelli</span>
+  </div>
+  <div class="hdr-meta" style="margin-top:.4rem">
+    <span>📅 Início: Fev/2026 &nbsp;·&nbsp; Término: Fev/2027</span>
+    <span>🔗 <a href="https://github.com/aikiesan/cp2bfun" target="_blank">cp2bfun</a> &amp; <a href="https://github.com/aikiesan/NewLook" target="_blank">NewLook (PILAR-2b)</a></span>
+    <span>🗓 Reuniões: quinzenais, sextas-feiras</span>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-n" style="color:var(--done-c)" id="cnt-done">11</div><div class="stat-l">Concluídas</div></div>
+  <div class="stat"><div class="stat-n" style="color:var(--rev-c)" id="cnt-rev">1</div><div class="stat-l">Em revisão</div></div>
+  <div class="stat"><div class="stat-n" style="color:var(--act-c)" id="cnt-act">2</div><div class="stat-l">Em andamento</div></div>
+  <div class="stat"><div class="stat-n" style="color:var(--fut-c)" id="cnt-pend">20</div><div class="stat-l">Planejadas</div></div>
+  <div class="stat"><div class="stat-n" style="color:var(--warn)" id="cnt-q">0</div><div class="stat-l">Dúvidas abertas</div></div>
+  <div class="stat"><div class="stat-n" style="color:var(--text)">12</div><div class="stat-l">Meses de bolsa</div></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-top"><span>Progresso geral da IC</span><span id="pct-txt">~15% concluído</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:15%"></div></div>
+</div>
+
+<!-- TIMELINE -->
+<div class="tl-section">
+  <h2 class="section-title">Marcos do Projeto</h2>
+  <div class="tl">
+    <div class="tl-item done"><div class="tl-dt">Fev 2026</div><div class="tl-name">Início da IC</div><span class="pill p-done">✓ Início</span></div>
+    <div class="tl-item now"><div class="tl-dt">Mar 2026</div><div class="tl-name">C1 + QA PILAR-2b Semanas 1–2</div><span class="pill p-now">↳ Agora</span></div>
+    <div class="tl-item"><div class="tl-dt">Abr–Mai 2026</div><div class="tl-name">QA API + Testes automatizados</div><span class="pill p-soon">Próximo</span></div>
+    <div class="tl-item warn"><div class="tl-dt">Ago 2026</div><div class="tl-name">Relatório Parcial FAPESP</div><span class="pill p-warn">⚑ FAPESP</span></div>
+    <div class="tl-item"><div class="tl-dt">Set–Nov 2026</div><div class="tl-name">Artigo QA/Testes PILAR-2b</div><span class="pill p-soon">Planejado</span></div>
+    <div class="tl-item warn"><div class="tl-dt">Fev 2027</div><div class="tl-name">Relatório Final FAPESP</div><span class="pill p-warn">⚑ FAPESP</span></div>
+  </div>
+</div>
+
+<!-- DUVIDAS PANEL -->
+<div class="duvidas-panel">
+  <h2>📌 Dúvidas Abertas para o Supervisor</h2>
+  <p class="duvidas-empty" id="duvidas-empty">Nenhuma dúvida registrada ainda. Use o botão "＋ dúvida" em qualquer tarefa abaixo.</p>
+  <ul id="duvidas-list"></ul>
+</div>
+
+<!-- ===== PHASES ===== -->
+
+<!-- P1 -->
+<div class="phase c1">
+  <div class="ph-hdr" onclick="toggle('p1')">
+    <div class="ph-num">1</div>
+    <div class="ph-title">Fase 1 — Onboarding e Tarefas Entry Level (cp2bfun)</div>
+    <div class="ph-period">Fev – Mar 2026</div>
+    <div class="ph-arr open" id="arr-p1">▶</div>
+  </div>
+  <div class="ph-body" id="p1">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>Estrutura de projeto React + Vite, Bootstrap 5, React Router v6, sistema de i18n customizado via <code>content.js</code>, controle de versão com Git (commits semânticos), DevTools para inspecionar CSS/hover, e arquitetura de dados (strings hardcoded vs. centralizadas).</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">F2</td><td class="tn">Atualizar local do Fórum Paulista (3 ocorrências)</td><td class="tl-td">Find &amp; Replace, strings no JSX, fluxo Git básico</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F2')" data-id="F2"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F2"><button class="duvida-btn" onclick="toggleDuvida('F2')">＋ dúvida</button><div class="duvida-popup" id="dp-F2"><label>Sua dúvida para o supervisor</label><textarea id="dt-F2" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F2"><strong>↩ Resposta do supervisor</strong><span id="drs-F2"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F2')">Limpar</button><button class="btn-save" onclick="saveDuvida('F2')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">F3</td><td class="tn">Renomear 'Vídeos em Destaque' → 'Vídeos'</td><td class="tl-td">Rastreamento global de string, JSX vs. i18n</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F3')" data-id="F3"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F3"><button class="duvida-btn" onclick="toggleDuvida('F3')">＋ dúvida</button><div class="duvida-popup" id="dp-F3"><label>Sua dúvida para o supervisor</label><textarea id="dt-F3" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F3"><strong>↩ Resposta do supervisor</strong><span id="drs-F3"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F3')">Limpar</button><button class="btn-save" onclick="saveDuvida('F3')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">F1</td><td class="tn">Corrigir links YouTube e WhatsApp no content.js</td><td class="tl-td">Arquivo de config central, variáveis de conteúdo</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F1')" data-id="F1"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F1"><button class="duvida-btn" onclick="toggleDuvida('F1')">＋ dúvida</button><div class="duvida-popup" id="dp-F1"><label>Sua dúvida para o supervisor</label><textarea id="dt-F1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F1"><strong>↩ Resposta do supervisor</strong><span id="drs-F1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F1')">Limpar</button><button class="btn-save" onclick="saveDuvida('F1')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">F4</td><td class="tn">Substituir ícone Facebook → Spotify no rodapé</td><td class="tl-td">react-icons, import de biblioteca, props de componente</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F4')" data-id="F4"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F4"><button class="duvida-btn" onclick="toggleDuvida('F4')">＋ dúvida</button><div class="duvida-popup" id="dp-F4"><label>Sua dúvida para o supervisor</label><textarea id="dt-F4" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F4"><strong>↩ Resposta do supervisor</strong><span id="drs-F4"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F4')">Limpar</button><button class="btn-save" onclick="saveDuvida('F4')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">F5</td><td class="tn">Remover efeito hover dos ícones de notícias</td><td class="tl-td">DevTools Styles, pseudoclasse :hover, override CSS</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F5')" data-id="F5"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F5"><button class="duvida-btn" onclick="toggleDuvida('F5')">＋ dúvida</button><div class="duvida-popup" id="dp-F5"><label>Sua dúvida para o supervisor</label><textarea id="dt-F5" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F5"><strong>↩ Resposta do supervisor</strong><span id="drs-F5"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F5')">Limpar</button><button class="btn-save" onclick="saveDuvida('F5')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">F6</td><td class="tn">Espaçamento no grid de notícias (Bootstrap)</td><td class="tl-td">Bootstrap grid, classes g-*, mb-*, responsive gutters</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'F6')" data-id="F6"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-F6"><button class="duvida-btn" onclick="toggleDuvida('F6')">＋ dúvida</button><div class="duvida-popup" id="dp-F6"><label>Sua dúvida para o supervisor</label><textarea id="dt-F6" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-F6"><strong>↩ Resposta do supervisor</strong><span id="drs-F6"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('F6')">Limpar</button><button class="btn-save" onclick="saveDuvida('F6')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- P2 -->
+<div class="phase c2">
+  <div class="ph-hdr" onclick="toggle('p2')">
+    <div class="ph-num">2</div>
+    <div class="ph-title">Fase 2 — Tarefas Intermediárias + QA cp2b.unicamp.br</div>
+    <div class="ph-period">Mar 2026</div>
+    <div class="ph-arr open" id="arr-p2">▶</div>
+  </div>
+  <div class="ph-body" id="p2">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>HTML semântico e WCAG 2.1 (acessibilidade), React Router NavLink, integração com serviços externos via URL (Google Calendar, WhatsApp, Telegram, LinkedIn), QA manual com DevTools (Network, Console, Application → JWT), documentação de bugs com template de severidade.</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">M2</td><td class="tn">Acessibilidade do formulário de contato (id, htmlFor, autoComplete, aria-label)</td><td class="tl-td">WCAG 2.1, leitores de tela, semântica de formulários</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'M2')" data-id="M2"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-M2"><button class="duvida-btn" onclick="toggleDuvida('M2')">＋ dúvida</button><div class="duvida-popup" id="dp-M2"><label>Sua dúvida para o supervisor</label><textarea id="dt-M2" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-M2"><strong>↩ Resposta do supervisor</strong><span id="drs-M2"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('M2')">Limpar</button><button class="btn-save" onclick="saveDuvida('M2')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">M3</td><td class="tn">Corrigir traduções faltando PT/EN no content.js</td><td class="tl-td">Sistemas i18n, hook useLanguage(), chaves PT/EN</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'M3')" data-id="M3"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-M3"><button class="duvida-btn" onclick="toggleDuvida('M3')">＋ dúvida</button><div class="duvida-popup" id="dp-M3"><label>Sua dúvida para o supervisor</label><textarea id="dt-M3" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-M3"><strong>↩ Resposta do supervisor</strong><span id="drs-M3"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('M3')">Limpar</button><button class="btn-save" onclick="saveDuvida('M3')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">M1</td><td class="tn">Menu ativo com NavLink + CSS condicional</td><td class="tl-td">React Router v6 NavLink, className fn, UX de navegação</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'M1')" data-id="M1"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-M1"><button class="duvida-btn" onclick="toggleDuvida('M1')">＋ dúvida</button><div class="duvida-popup" id="dp-M1"><label>Sua dúvida para o supervisor</label><textarea id="dt-M1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-M1"><strong>↩ Resposta do supervisor</strong><span id="drs-M1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('M1')">Limpar</button><button class="btn-save" onclick="saveDuvida('M1')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">M4</td><td class="tn">Botões de compartilhamento (WhatsApp, Telegram, LinkedIn)</td><td class="tl-td">encodeURIComponent, deep links, target=_blank seguro</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'M4')" data-id="M4"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-M4"><button class="duvida-btn" onclick="toggleDuvida('M4')">＋ dúvida</button><div class="duvida-popup" id="dp-M4"><label>Sua dúvida para o supervisor</label><textarea id="dt-M4" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-M4"><strong>↩ Resposta do supervisor</strong><span id="drs-M4"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('M4')">Limpar</button><button class="btn-save" onclick="saveDuvida('M4')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">M5</td><td class="tn">Botão 'Save the Date' → Google Calendar</td><td class="tl-td">Google Calendar URL API, formato UTC, integração via URL</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'M5')" data-id="M5"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-M5"><button class="duvida-btn" onclick="toggleDuvida('M5')">＋ dúvida</button><div class="duvida-popup" id="dp-M5"><label>Sua dúvida para o supervisor</label><textarea id="dt-M5" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-M5"><strong>↩ Resposta do supervisor</strong><span id="drs-M5"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('M5')">Limpar</button><button class="btn-save" onclick="saveDuvida('M5')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-CP2B</td><td class="tn">QA completo cp2b.unicamp.br — 42 issues documentadas (console, network, mobile, admin, a11y)</td><td class="tl-td">DevTools completo, relatório de bugs com severidade, autenticação Basic vs. JWT, responsividade</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QACP2B')" data-id="QACP2B"><option value="done" selected>✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QACP2B"><button class="duvida-btn" onclick="toggleDuvida('QACP2B')">＋ dúvida</button><div class="duvida-popup" id="dp-QACP2B"><label>Sua dúvida para o supervisor</label><textarea id="dt-QACP2B" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QACP2B"><strong>↩ Resposta do supervisor</strong><span id="drs-QACP2B"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QACP2B')">Limpar</button><button class="btn-save" onclick="saveDuvida('QACP2B')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- P3 -->
+<div class="phase c3">
+  <div class="ph-hdr" onclick="toggle('p3')">
+    <div class="ph-num">3</div>
+    <div class="ph-title">Fase 3 — Tarefa C1 + QA PILAR-2b (Exploração + API)</div>
+    <div class="ph-period">Mar – Mai 2026</div>
+    <div class="ph-arr open" id="arr-p3">▶</div>
+  </div>
+  <div class="ph-body" id="p3">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>Arquitetura full-stack (rota pública + admin + API REST), upload multipart com FormData, otimização de imagens client-side (Canvas API / <code>browser-image-compression</code>), pipeline de WebP com progresso ao usuário, Jest + React Testing Library, CI/CD com ESLint no GitHub Actions, exploração de API REST via Swagger UI, testes com <code>curl</code>, códigos HTTP e validação Pydantic, metodologia científica BMP/VS/TS/FDE.</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">C1</td><td class="tn">Galeria: pública + admin + CRUD + upload em lote + otimização WebP client-side</td><td class="tl-td">FormData multipart, Canvas API toDataURL, ConfirmDialog, useToast, ESLint no CI</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'C1')" data-id="C1"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev" selected>↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-C1"><button class="duvida-btn" onclick="toggleDuvida('C1')">＋ dúvida</button><div class="duvida-popup" id="dp-C1"><label>Sua dúvida para o supervisor</label><textarea id="dt-C1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-C1"><strong>↩ Resposta do supervisor</strong><span id="drs-C1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('C1')">Limpar</button><button class="btn-save" onclick="saveDuvida('C1')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">C1-TEST</td><td class="tn">2 testes obrigatórios: smoke test /galeria + loading state GalleryList</td><td class="tl-td">Jest, React Testing Library, mocks de hooks, render + waitFor, screen queries</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'C1TEST')" data-id="C1TEST"><option value="done">✓ Concluída</option><option value="act" selected>↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-C1TEST"><button class="duvida-btn" onclick="toggleDuvida('C1TEST')">＋ dúvida</button><div class="duvida-popup" id="dp-C1TEST"><label>Sua dúvida para o supervisor</label><textarea id="dt-C1TEST" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-C1TEST"><strong>↩ Resposta do supervisor</strong><span id="drs-C1TEST"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('C1TEST')">Limpar</button><button class="btn-save" onclick="saveDuvida('C1TEST')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-P1</td><td class="tn">PILAR-2b Sem. 1–2: Exploração manual — autenticação, mapa, proximidade, dashboard, i18n</td><td class="tl-td">JWT no DevTools, React Leaflet, análise PostGIS, cache de requisições, relatório de bugs</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QAP1')" data-id="QAP1"><option value="done">✓ Concluída</option><option value="act" selected>↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend">Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QAP1"><button class="duvida-btn" onclick="toggleDuvida('QAP1')">＋ dúvida</button><div class="duvida-popup" id="dp-QAP1"><label>Sua dúvida para o supervisor</label><textarea id="dt-QAP1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QAP1"><strong>↩ Resposta do supervisor</strong><span id="drs-QAP1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QAP1')">Limpar</button><button class="btn-save" onclick="saveDuvida('QAP1')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-P2</td><td class="tn">PILAR-2b Sem. 3–4: Testes de API — Swagger UI + curl + edge cases + mapa completo de endpoints</td><td class="tl-td">REST, Swagger UI, curl, códigos HTTP (200/422/401/500), JSON, paginação, validação Pydantic</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QAP2')" data-id="QAP2"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QAP2"><button class="duvida-btn" onclick="toggleDuvida('QAP2')">＋ dúvida</button><div class="duvida-popup" id="dp-QAP2"><label>Sua dúvida para o supervisor</label><textarea id="dt-QAP2" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QAP2"><strong>↩ Resposta do supervisor</strong><span id="drs-QAP2"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QAP2')">Limpar</button><button class="btn-save" onclick="saveDuvida('QAP2')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- P4 -->
+<div class="phase c4">
+  <div class="ph-hdr" onclick="toggle('p4')">
+    <div class="ph-num">4</div>
+    <div class="ph-title">Fase 4 — Cobertura de Testes Automatizados + Qualidade Técnica</div>
+    <div class="ph-period">Mai – Jul 2026</div>
+    <div class="ph-arr" id="arr-p4">▶</div>
+  </div>
+  <div class="ph-body hidden" id="p4">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>Cobertura de testes (Jest coverage + Pytest --cov), escrita de 10+ testes unitários e de integração (React Testing Library + Pytest fixtures + TestClient FastAPI), Playwright E2E cross-browser, testes de performance com Lighthouse, segurança básica (XSS, SQL injection, rate limiting, <code>npm audit</code>), acessibilidade automatizada com axe DevTools.</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">QA-P3</td><td class="tn">PILAR-2b Sem. 5–6: Medir cobertura atual + escrever 10+ novos testes (frontend + backend)</td><td class="tl-td">npm run test:coverage, pytest --cov, relatório HTML, mocks Jest, fixtures Pytest, padrão AAA</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QAP3')" data-id="QAP3"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QAP3"><button class="duvida-btn" onclick="toggleDuvida('QAP3')">＋ dúvida</button><div class="duvida-popup" id="dp-QAP3"><label>Sua dúvida para o supervisor</label><textarea id="dt-QAP3" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QAP3"><strong>↩ Resposta do supervisor</strong><span id="drs-QAP3"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QAP3')">Limpar</button><button class="btn-save" onclick="saveDuvida('QAP3')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-P4</td><td class="tn">PILAR-2b Sem. 7: Performance (Lighthouse), segurança básica (XSS, SQLi, rate limiting)</td><td class="tl-td">Core Web Vitals, Lighthouse score, OWASP Top 10 básico, Pydantic como proteção, npm audit</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QAP4')" data-id="QAP4"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QAP4"><button class="duvida-btn" onclick="toggleDuvida('QAP4')">＋ dúvida</button><div class="duvida-popup" id="dp-QAP4"><label>Sua dúvida para o supervisor</label><textarea id="dt-QAP4" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QAP4"><strong>↩ Resposta do supervisor</strong><span id="drs-QAP4"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QAP4')">Limpar</button><button class="btn-save" onclick="saveDuvida('QAP4')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-P5</td><td class="tn">PILAR-2b: Acessibilidade WCAG 2.1 AA + responsividade + E2E Playwright cross-browser</td><td class="tl-td">axe DevTools, ARIA, foco de teclado, Playwright (Chromium/Firefox/WebKit)</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QAP5')" data-id="QAP5"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QAP5"><button class="duvida-btn" onclick="toggleDuvida('QAP5')">＋ dúvida</button><div class="duvida-popup" id="dp-QAP5"><label>Sua dúvida para o supervisor</label><textarea id="dt-QAP5" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QAP5"><strong>↩ Resposta do supervisor</strong><span id="drs-QAP5"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QAP5')">Limpar</button><button class="btn-save" onclick="saveDuvida('QAP5')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">QA-SUM</td><td class="tn">Sumário final de QA PILAR-2b: relatório consolidado com recomendações</td><td class="tl-td">Escrita técnica, síntese de resultados, comunicação científica para relatório FAPESP</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'QASUM')" data-id="QASUM"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-QASUM"><button class="duvida-btn" onclick="toggleDuvida('QASUM')">＋ dúvida</button><div class="duvida-popup" id="dp-QASUM"><label>Sua dúvida para o supervisor</label><textarea id="dt-QASUM" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-QASUM"><strong>↩ Resposta do supervisor</strong><span id="drs-QASUM"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('QASUM')">Limpar</button><button class="btn-save" onclick="saveDuvida('QASUM')">Salvar</button></div></div></div></td></tr>
+        <tr style="background:var(--warn-l)"><td class="tc" style="color:var(--warn)">⚑ FAPESP</td><td class="tn" style="font-weight:600">Rascunho do Relatório Parcial FAPESP — entrega: Agosto/2026</td><td class="tl-td">Redação científica formal, estrutura FAPESP SAGe, síntese de 6 meses de atividades</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'FAPESP1')" data-id="FAPESP1"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option><option value="ms">⚑ Marco</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-FAPESP1"><button class="duvida-btn" onclick="toggleDuvida('FAPESP1')">＋ dúvida</button><div class="duvida-popup" id="dp-FAPESP1"><label>Sua dúvida para o supervisor</label><textarea id="dt-FAPESP1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-FAPESP1"><strong>↩ Resposta do supervisor</strong><span id="drs-FAPESP1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('FAPESP1')">Limpar</button><button class="btn-save" onclick="saveDuvida('FAPESP1')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- P5 -->
+<div class="phase c5">
+  <div class="ph-hdr" onclick="toggle('p5')">
+    <div class="ph-num">5</div>
+    <div class="ph-title">Fase 5 — Artigo Científico: QA e Testes na Plataforma PILAR-2b</div>
+    <div class="ph-period">Ago – Nov 2026</div>
+    <div class="ph-arr" id="arr-p5">▶</div>
+  </div>
+  <div class="ph-body hidden" id="p5">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>Revisão sistemática de literatura (Scopus, Web of Science) sobre QA em plataformas geoespaciais e DSS para energias renováveis; estrutura IMRaD para artigo de evento científico; escrita técnico-científica em PT e EN; análise quantitativa dos resultados de cobertura de testes e performance; submissão para evento na área de Engenharia de Software / Energia Renovável.</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr style="background:var(--warn-l)"><td class="tc" style="color:var(--warn)">⚑ FAPESP</td><td class="tn" style="font-weight:600">Entrega do Relatório Parcial FAPESP no SAGe</td><td class="tl-td">FAPESP SAGe, relatório formal, prazo improrrogável</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'FAPESP1E')" data-id="FAPESP1E"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option><option value="ms">⚑ Marco</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-FAPESP1E"><button class="duvida-btn" onclick="toggleDuvida('FAPESP1E')">＋ dúvida</button><div class="duvida-popup" id="dp-FAPESP1E"><label>Sua dúvida para o supervisor</label><textarea id="dt-FAPESP1E" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-FAPESP1E"><strong>↩ Resposta do supervisor</strong><span id="drs-FAPESP1E"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('FAPESP1E')">Limpar</button><button class="btn-save" onclick="saveDuvida('FAPESP1E')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">ART-1</td><td class="tn">Revisão de literatura: QA em plataformas geoespaciais e DSS para biogás/energia renovável</td><td class="tl-td">Scopus, Web of Science, fichamento, gerenciador de referências (Zotero)</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'ART1')" data-id="ART1"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-ART1"><button class="duvida-btn" onclick="toggleDuvida('ART1')">＋ dúvida</button><div class="duvida-popup" id="dp-ART1"><label>Sua dúvida para o supervisor</label><textarea id="dt-ART1" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-ART1"><strong>↩ Resposta do supervisor</strong><span id="drs-ART1"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('ART1')">Limpar</button><button class="btn-save" onclick="saveDuvida('ART1')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">ART-2</td><td class="tn">Análise quantitativa dos resultados: cobertura antes/depois, bugs por severidade, métricas de performance</td><td class="tl-td">Python/R para análise de dados, visualização (gráficos para artigo), estatística descritiva</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'ART2')" data-id="ART2"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-ART2"><button class="duvida-btn" onclick="toggleDuvida('ART2')">＋ dúvida</button><div class="duvida-popup" id="dp-ART2"><label>Sua dúvida para o supervisor</label><textarea id="dt-ART2" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-ART2"><strong>↩ Resposta do supervisor</strong><span id="drs-ART2"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('ART2')">Limpar</button><button class="btn-save" onclick="saveDuvida('ART2')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">ART-3</td><td class="tn">Redação do artigo (IMRaD): estratégia de testes para plataformas geoespaciais de apoio à decisão em energia</td><td class="tl-td">Estrutura IMRaD, escrita em inglês técnico, tabelas/figuras, template do evento</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'ART3')" data-id="ART3"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-ART3"><button class="duvida-btn" onclick="toggleDuvida('ART3')">＋ dúvida</button><div class="duvida-popup" id="dp-ART3"><label>Sua dúvida para o supervisor</label><textarea id="dt-ART3" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-ART3"><strong>↩ Resposta do supervisor</strong><span id="drs-ART3"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('ART3')">Limpar</button><button class="btn-save" onclick="saveDuvida('ART3')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">ART-4</td><td class="tn">Submissão do artigo para evento científico (alvo: Nov/2026)</td><td class="tl-td">Processo de submissão (EasyChair ou similar), resposta a revisores, normas ABNT/ACM/IEEE</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'ART4')" data-id="ART4"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-ART4"><button class="duvida-btn" onclick="toggleDuvida('ART4')">＋ dúvida</button><div class="duvida-popup" id="dp-ART4"><label>Sua dúvida para o supervisor</label><textarea id="dt-ART4" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-ART4"><strong>↩ Resposta do supervisor</strong><span id="drs-ART4"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('ART4')">Limpar</button><button class="btn-save" onclick="saveDuvida('ART4')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- P6 -->
+<div class="phase c6">
+  <div class="ph-hdr" onclick="toggle('p6')">
+    <div class="ph-num">6</div>
+    <div class="ph-title">Fase 6 — Consolidação e Relatório Final FAPESP</div>
+    <div class="ph-period">Dez 2026 – Mar 2027</div>
+    <div class="ph-arr" id="arr-p6">▶</div>
+  </div>
+  <div class="ph-body hidden" id="p6">
+    <div class="lbox"><strong>📚 Aprendizados desta fase</strong>Síntese de 12 meses de pesquisa aplicada em engenharia de software + energia renovável, redação do relatório científico final para agência de fomento, apresentação oral de resultados para o grupo CP2b, e reflexão sobre trajetória de aprendizado técnico e científico como base para TCC ou pós-graduação.</div>
+    <table>
+      <thead><tr><th>Código</th><th>Tarefa</th><th>Aprendizado técnico</th><th>Status</th><th>Dúvidas</th></tr></thead>
+      <tbody>
+        <tr><td class="tc">REL-F</td><td class="tn">Rascunho do Relatório Final FAPESP (síntese completa de todas as fases)</td><td class="tl-td">Narrativa científica longitudinal, estrutura FAPESP, evidências e métricas coletadas ao longo da IC</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'RELF')" data-id="RELF"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-RELF"><button class="duvida-btn" onclick="toggleDuvida('RELF')">＋ dúvida</button><div class="duvida-popup" id="dp-RELF"><label>Sua dúvida para o supervisor</label><textarea id="dt-RELF" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-RELF"><strong>↩ Resposta do supervisor</strong><span id="drs-RELF"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('RELF')">Limpar</button><button class="btn-save" onclick="saveDuvida('RELF')">Salvar</button></div></div></div></td></tr>
+        <tr style="background:var(--warn-l)"><td class="tc" style="color:var(--warn)">⚑ FAPESP</td><td class="tn" style="font-weight:600">Entrega do Relatório Final FAPESP no SAGe — Fev/Mar 2027</td><td class="tl-td">Prazo: Fev/2027. Período de 6 meses para entrega do relatório final após encerramento da bolsa</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'FAPESP2')" data-id="FAPESP2"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option><option value="ms">⚑ Marco</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-FAPESP2"><button class="duvida-btn" onclick="toggleDuvida('FAPESP2')">＋ dúvida</button><div class="duvida-popup" id="dp-FAPESP2"><label>Sua dúvida para o supervisor</label><textarea id="dt-FAPESP2" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-FAPESP2"><strong>↩ Resposta do supervisor</strong><span id="drs-FAPESP2"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('FAPESP2')">Limpar</button><button class="btn-save" onclick="saveDuvida('FAPESP2')">Salvar</button></div></div></div></td></tr>
+        <tr><td class="tc">PRES</td><td class="tn">Apresentação dos resultados para o grupo CP2b / NIPE</td><td class="tl-td">Slides técnicos, comunicação científica oral, síntese para públicos técnicos e não-técnicos</td><td class="ts"><select class="status-sel" onchange="changeStatus(this,'PRES')" data-id="PRES"><option value="done">✓ Concluída</option><option value="act">↳ Andamento</option><option value="rev">↻ Revisão</option><option value="pend" selected>Planejada</option></select></td><td class="td-note"><div class="duvida-wrap" id="dw-PRES"><button class="duvida-btn" onclick="toggleDuvida('PRES')">＋ dúvida</button><div class="duvida-popup" id="dp-PRES"><label>Sua dúvida para o supervisor</label><textarea id="dt-PRES" placeholder="Descreva sua dúvida aqui..."></textarea><div class="resp-box" id="dr-PRES"><strong>↩ Resposta do supervisor</strong><span id="drs-PRES"></span></div><div class="popup-actions"><button class="btn-del" onclick="clearDuvida('PRES')">Limpar</button><button class="btn-save" onclick="saveDuvida('PRES')">Salvar</button></div></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note">
+  <strong>Como usar este documento:</strong> Clique no cabeçalho de cada fase para expandir/recolher. Use o dropdown de status para atualizar tarefas. Clique em <em>"＋ dúvida"</em> para registrar uma dúvida em qualquer tarefa — ela aparece automaticamente no painel "Dúvidas Abertas" no topo. &nbsp;|&nbsp; <strong>Última atualização:</strong> 22/03/2026 &nbsp;|&nbsp; <strong>GitHub Issues QA:</strong> <a href="https://github.com/aikiesan/NewLook/issues" target="_blank">github.com/aikiesan/NewLook/issues</a>
+</div>
+
+<footer>IC Lucas Mantovani Boaro &nbsp;·&nbsp; CP2b / NIPE-UNICAMP &nbsp;·&nbsp; FAPESP 2025/08745-2 &nbsp;·&nbsp; Sup: Lucas Nakamura Cerejo &amp; Rubens Lamparelli</footer>
+
+</div>
+
+<script>
+// --- STATE ---
+const state = {};
+const duvidasData = {}; // {id: {text, resp}}
+const STORAGE_PREFIX = 'ic-boaro-';
+
+function persistState() {
+  try { localStorage.setItem(STORAGE_PREFIX + 'state', JSON.stringify(state)); }
+  catch (e) {}
+}
+
+function persistDuvidas() {
+  try { localStorage.setItem(STORAGE_PREFIX + 'duvidas', JSON.stringify(duvidasData)); }
+  catch (e) {}
+}
+
+// --- PHASE TOGGLE ---
+function toggle(id) {
+  const b = document.getElementById(id);
+  const a = document.getElementById('arr-' + id);
+  b.classList.toggle('hidden');
+  a.classList.toggle('open');
+}
+
+// --- STATUS CHANGE ---
+function changeStatus(sel, id) {
+  const v = sel.value;
+  sel.className = 'status-sel ' + v;
+  state[id] = v;
+  updateCounts();
+  persistState();
+}
+
+function updateCounts() {
+  const vals = Object.values(state);
+  document.getElementById('cnt-done').textContent = vals.filter(v=>v==='done').length + 11;
+  document.getElementById('cnt-rev').textContent  = vals.filter(v=>v==='rev').length;
+  document.getElementById('cnt-act').textContent  = vals.filter(v=>v==='act').length;
+  document.getElementById('cnt-pend').textContent = vals.filter(v=>v==='pend').length;
+  // progress rough calc
+  const all = document.querySelectorAll('.status-sel').length;
+  const done = document.querySelectorAll('.status-sel.done').length;
+  const pct = Math.round((done / all) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('pct-txt').textContent = '~' + pct + '% concluído';
+}
+
+// --- DUVIDA POPUP ---
+function toggleDuvida(id) {
+  const popup = document.getElementById('dp-' + id);
+  // close all others
+  document.querySelectorAll('.duvida-popup.show').forEach(p => { if (p.id !== 'dp-' + id) p.classList.remove('show'); });
+  popup.classList.toggle('show');
+  // restore saved text
+  if (duvidasData[id]) {
+    document.getElementById('dt-' + id).value = duvidasData[id].text || '';
+    const rb = document.getElementById('dr-' + id);
+    const rs = document.getElementById('drs-' + id);
+    if (duvidasData[id].resp) { rs.textContent = duvidasData[id].resp; rb.classList.add('show'); }
+    else { rb.classList.remove('show'); }
+  }
+}
+
+function saveDuvida(id) {
+  const txt = document.getElementById('dt-' + id).value.trim();
+  if (!txt) { clearDuvida(id); return; }
+  duvidasData[id] = { text: txt, resp: duvidasData[id]?.resp || '' };
+  document.getElementById('dp-' + id).classList.remove('show');
+  document.getElementById('dw-' + id).querySelector('.duvida-btn').classList.add('has-q');
+  renderDuvidasPanel();
+  persistDuvidas();
+}
+
+function clearDuvida(id) {
+  delete duvidasData[id];
+  const ta = document.getElementById('dt-' + id);
+  if (ta) ta.value = '';
+  document.getElementById('dp-' + id).classList.remove('show');
+  document.getElementById('dw-' + id).querySelector('.duvida-btn').classList.remove('has-q');
+  renderDuvidasPanel();
+  persistDuvidas();
+}
+
+function renderDuvidasPanel() {
+  const list = document.getElementById('duvidas-list');
+  const empty = document.getElementById('duvidas-empty');
+  const keys = Object.keys(duvidasData);
+  document.getElementById('cnt-q').textContent = keys.length;
+  if (keys.length === 0) { empty.style.display = 'block'; list.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = keys.map(id => {
+    const d = duvidasData[id];
+    return `<li><strong>${id}</strong>${d.text}${d.resp ? '<br><em style="color:var(--info)">↩ ' + d.resp + '</em>' : ''}</li>`;
+  }).join('');
+}
+
+// close popups on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.duvida-wrap')) {
+    document.querySelectorAll('.duvida-popup.show').forEach(p => p.classList.remove('show'));
+  }
+});
+
+// --- RESTORE FROM LOCALSTORAGE ---
+(function restore() {
+  // 1. Restore task statuses
+  try {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        Object.assign(state, parsed);
+      }
+    }
+  } catch (e) {
+    localStorage.removeItem(STORAGE_PREFIX + 'state');
+  }
+
+  // Apply restored state to <select> elements
+  document.querySelectorAll('.status-sel').forEach(sel => {
+    const id = sel.getAttribute('data-id');
+    if (id && state[id]) {
+      sel.value = state[id];
+    }
+    sel.className = 'status-sel ' + sel.value;
+  });
+
+  // 2. Restore duvidas
+  try {
+    const saved = localStorage.getItem(STORAGE_PREFIX + 'duvidas');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        Object.assign(duvidasData, parsed);
+      }
+    }
+  } catch (e) {
+    localStorage.removeItem(STORAGE_PREFIX + 'duvidas');
+  }
+
+  // Apply restored duvidas: mark buttons, render panel
+  for (const id of Object.keys(duvidasData)) {
+    const wrap = document.getElementById('dw-' + id);
+    if (wrap) {
+      wrap.querySelector('.duvida-btn').classList.add('has-q');
+    }
+  }
+  renderDuvidasPanel();
+})();
+
+updateCounts();
+</script>
+</body>
+</html>
